@@ -1,0 +1,9 @@
+# ISO 1 - Completude.
+# Aplica os checks abaixo na tabela de referencia para garantir que nada esperado tenha desaparecido no candidato.
+checks for stations_reference:
+  # Usa um check de referencia nativo do Soda para verificar se cada estacao esperada existe na tabela candidata.
+  - values in (nome, Longitude, Latitude) must exist in stations_iso1_candidate (nome, Longitude, Latitude):
+      # Da um nome autoexplicativo para aparecer no terminal do Soda.
+      name: ISO 1 - Completude - estacoes esperadas nao podem desaparecer
+      # Limita a quantidade de amostras para manter a saida objetiva.
+      samples limit: 5

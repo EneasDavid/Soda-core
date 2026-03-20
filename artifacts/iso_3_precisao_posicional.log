@@ -1,0 +1,41 @@
+[17:24:17] Soda Core 3.5.6
+[17:24:17] Reading configuration file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/ds_config.yml"
+[17:24:18] Reading SodaCL file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_3_precisao_posicional.yml"
+[17:24:18] Scan execution starts
+[17:24:18] Query 1.ferrovias_duckdb.iso3_station_position_check.failed_rows[failed rows]:
+-- Seleciona apenas as colunas necessarias para explicar o erro no terminal.
+SELECT
+  -- Mostra o nome da estacao com problema.
+  station_name,
+  -- Mostra o erro absoluto em longitude.
+  delta_lon_deg,
+  -- Mostra o erro absoluto em latitude.
+  delta_lat_deg
+-- Consulta a tabela materializada durante a preparacao da base.
+FROM iso3_station_position_check
+-- Marca como erro qualquer deslocamento acima de 0.0001 grau em qualquer eixo.
+WHERE delta_lon_deg > 0.0001
+   OR delta_lat_deg > 0.0001
+[17:24:18] Query 1.ferrovias_duckdb.iso3_station_position_check.failed_rows[failed rows]:
+-- Seleciona apenas as colunas necessarias para explicar o erro no terminal.
+SELECT
+  -- Mostra o nome da estacao com problema.
+  station_name,
+  -- Mostra o erro absoluto em longitude.
+  delta_lon_deg,
+  -- Mostra o erro absoluto em latitude.
+  delta_lat_deg
+-- Consulta a tabela materializada durante a preparacao da base.
+FROM iso3_station_position_check
+-- Marca como erro qualquer deslocamento acima de 0.0001 grau em qualquer eixo.
+WHERE delta_lon_deg > 0.0001
+   OR delta_lat_deg > 0.0001
+[17:24:18] Using DefaultSampler
+[17:24:18] Scan summary:
+[17:24:18] 1/1 query OK
+[17:24:18]   1.ferrovias_duckdb.iso3_station_position_check.failed_rows[failed rows] [OK] 0:00:00.016395
+[17:24:18] 1/1 check FAILED: 
+[17:24:18]     iso3_station_position_check in ferrovias_duckdb
+[17:24:18]       ISO 3 - Precisao posicional - geometria deve coincidir com latitude e longitude [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_3_precisao_posicional.yml] [FAILED]
+[17:24:18]         value: 1
+[17:24:18] Oops! 1 failures. 0 warnings. 0 errors. 0 pass.

@@ -1,0 +1,2 @@
+# Usa a linha v3 do Soda Core porque ela oferece o comando soda scan usado nesta demo.
+soda-core-duckdb==3.5.6

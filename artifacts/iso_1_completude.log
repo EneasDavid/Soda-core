@@ -1,0 +1,34 @@
+[17:24:13] Soda Core 3.5.6
+[17:24:13] Reading configuration file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/ds_config.yml"
+[17:24:13] Reading SodaCL file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_1_completude.yml"
+[17:24:13] Scan execution starts
+[17:24:13] Query 1.ferrovias_duckdb.stations_reference.reference[nome,Longitude,Latitude]:
+
+SELECT COUNT(*)
+    FROM stations_reference  SOURCE
+    LEFT JOIN stations_iso1_candidate TARGET on SOURCE.nome = TARGET.nome AND SOURCE.Longitude = TARGET.Longitude AND SOURCE.Latitude = TARGET.Latitude
+WHERE (SOURCE.nome IS NOT NULL AND TARGET.nome IS  NULL) OR (SOURCE.Longitude IS NOT NULL AND TARGET.Longitude IS  NULL) OR (SOURCE.Latitude IS NOT NULL AND TARGET.Latitude IS  NULL)
+[17:24:13] Query 2.ferrovias_duckdb.stations_reference.failed_rows[reference]:
+
+SELECT SOURCE.*
+    FROM stations_reference  SOURCE
+    LEFT JOIN stations_iso1_candidate TARGET on SOURCE.nome = TARGET.nome AND SOURCE.Longitude = TARGET.Longitude AND SOURCE.Latitude = TARGET.Latitude
+WHERE (SOURCE.nome IS NOT NULL AND TARGET.nome IS  NULL) OR (SOURCE.Longitude IS NOT NULL AND TARGET.Longitude IS  NULL) OR (SOURCE.Latitude IS NOT NULL AND TARGET.Latitude IS  NULL)
+LIMIT 5
+[17:24:13] Query 2.ferrovias_duckdb.stations_reference.failed_rows[reference]:
+
+SELECT SOURCE.*
+    FROM stations_reference  SOURCE
+    LEFT JOIN stations_iso1_candidate TARGET on SOURCE.nome = TARGET.nome AND SOURCE.Longitude = TARGET.Longitude AND SOURCE.Latitude = TARGET.Latitude
+WHERE (SOURCE.nome IS NOT NULL AND TARGET.nome IS  NULL) OR (SOURCE.Longitude IS NOT NULL AND TARGET.Longitude IS  NULL) OR (SOURCE.Latitude IS NOT NULL AND TARGET.Latitude IS  NULL)
+LIMIT 5
+[17:24:13] Using DefaultSampler
+[17:24:13] Scan summary:
+[17:24:13] 2/2 queries OK
+[17:24:13]   1.ferrovias_duckdb.stations_reference.reference[nome,Longitude,Latitude] [OK] 0:00:00.002669
+[17:24:13]   2.ferrovias_duckdb.stations_reference.failed_rows[reference] [OK] 0:00:00.019906
+[17:24:13] 1/1 check FAILED: 
+[17:24:13]     stations_reference in ferrovias_duckdb
+[17:24:13]       ISO 1 - Completude - estacoes esperadas nao podem desaparecer [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_1_completude.yml] [FAILED]
+[17:24:13]         value: 1
+[17:24:13] Oops! 1 failures. 0 warnings. 0 errors. 0 pass.

@@ -1,0 +1,26 @@
+# ISO 4 - Qualidade tematica.
+# Aplica os checks abaixo na tabela candidata em que forjamos uma classificacao semantica incoerente.
+checks for stations_iso4_candidate:
+  # Usa um failed rows check do Soda para detectar combinacoes de atributos impossiveis segundo a regra de dominio.
+  - failed rows:
+      # Da um nome autoexplicativo para aparecer no terminal do Soda.
+      name: ISO 4 - Qualidade tematica - estacao destruida ou abandonada nao pode estar operando
+      # Define que qualquer linha retornada pela consulta deve reprovar o check.
+      fail: when > 0
+      # Limita a quantidade de amostras retornadas no terminal.
+      samples limit: 5
+      # Define a consulta SQL que procura conflitos semanticos nos atributos.
+      fail query: |
+        -- Seleciona apenas as colunas necessarias para explicar o conflito no terminal.
+        SELECT
+          -- Mostra o nome da estacao inconsistente.
+          nome,
+          -- Mostra a situacao fisica declarada.
+          situacaofi,
+          -- Mostra o status operacional declarado.
+          operaciona
+        -- Consulta a tabela candidata preparada para a ISO 4.
+        FROM stations_iso4_candidate
+        -- Considera invalida qualquer estacao destruida ou abandonada marcada como operacional.
+        WHERE (situacaofi LIKE 'Destr%' OR situacaofi = 'Abandonada')
+          AND operaciona = 'Sim'

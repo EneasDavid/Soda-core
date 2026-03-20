@@ -1,0 +1,9 @@
+# ISO 5 - Qualidade temporal.
+# Aplica os checks abaixo na tabela de metadados temporais derivada do ano da base fornecida.
+checks for dataset_snapshot_metadata:
+  # Usa o check de freshness do Soda para medir a idade do snapshot mais recente da base.
+  - freshness(snapshot_ts):
+      # Da um nome autoexplicativo para aparecer no terminal do Soda.
+      name: ISO 5 - Qualidade temporal - snapshot da base deve ser recente
+      # Reprova quando a idade do dado ultrapassa 365 dias.
+      fail: when > 365d

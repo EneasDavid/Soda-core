@@ -1,0 +1,261 @@
+Soda Core + base ferrovias-e-estacoes-ibge-2022
+Data da execucao real: 20/03/2026
+Versao do Soda Core usada: 3.5.6
+
+Resumo rapido da carga real
+
+```text
+[load] railways_al=18
+[load] stations_reference=69
+[load] banco pronto em /Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/data/ferrovias_iso19157.duckdb
+Successfully connected to 'ferrovias_duckdb'.
+Connection 'ferrovias_duckdb' is valid.
+```
+
+ISO 1 - Completude
+
+Cobertura na biblioteca: PARCIAL
+Regra sem Python direto: SIM
+Extensao espacial: NAO
+Leitura honesta: o Soda cobre bem a comparacao com tabela de referencia ou regra de presenca esperada, mas nao faz comparacao automatica com ortofoto por conta propria.
+
+Funcao simples usada
+
+```yaml
+checks for stations_reference:
+  - values in (nome, Longitude, Latitude) must exist in stations_iso1_candidate (nome, Longitude, Latitude):
+      name: ISO 1 - Completude - estacoes esperadas nao podem desaparecer
+      samples limit: 5
+```
+
+Saida real do terminal do Soda
+
+```text
+[16:21:00] Query 1.ferrovias_duckdb.stations_reference.reference[nome,Longitude,Latitude]:
+
+SELECT COUNT(*)
+    FROM stations_reference  SOURCE
+    LEFT JOIN stations_iso1_candidate TARGET on SOURCE.nome = TARGET.nome AND SOURCE.Longitude = TARGET.Longitude AND SOURCE.Latitude = TARGET.Latitude
+WHERE (SOURCE.nome IS NOT NULL AND TARGET.nome IS  NULL) OR (SOURCE.Longitude IS NOT NULL AND TARGET.Longitude IS  NULL) OR (SOURCE.Latitude IS NOT NULL AND TARGET.Latitude IS  NULL)
+[16:21:00] 1/1 check FAILED:
+[16:21:00]     stations_reference in ferrovias_duckdb
+[16:21:00]       ISO 1 - Completude - estacoes esperadas nao podem desaparecer [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_1_completude.yml] [FAILED]
+[16:21:00]         value: 1
+```
+
+Confirmacao objetiva da feicao faltante
+
+```text
+[('Estação Atalaia', -36.02039, -9.50339)]
+```
+
+Conclusao curta
+O Soda conseguiu provar a omissao de 1 feicao esperada.
+Isso demonstra capacidade de checar completude quando existe uma referencia tabular.
+
+ISO 2 - Consistencia logica
+
+Cobertura na biblioteca: SIM
+Regra sem Python direto: SIM
+Extensao espacial: SIM, DuckDB spatial
+Leitura honesta: o Soda sozinho nao traz um motor topologico geoespacial, mas com a extensao espacial do banco ele executa muito bem regras de consistencia logica.
+
+Funcao simples usada
+
+```yaml
+checks for iso2_station_rail_distance_check:
+  - failed rows:
+      name: ISO 2 - Consistencia logica - estacao deve permanecer proxima da ferrovia
+      fail: when > 0
+      samples limit: 5
+      fail query: |
+        SELECT
+          station_name,
+          min_distance_deg
+        FROM iso2_station_rail_distance_check
+        WHERE min_distance_deg > 0.001
+```
+
+Saida real do terminal do Soda
+
+```text
+[16:21:02] Query 1.ferrovias_duckdb.iso2_station_rail_distance_check.failed_rows[failed rows]:
+SELECT
+  station_name,
+  min_distance_deg
+FROM iso2_station_rail_distance_check
+WHERE min_distance_deg > 0.001
+[16:21:02] 1/1 check FAILED:
+[16:21:02]     iso2_station_rail_distance_check in ferrovias_duckdb
+[16:21:02]       ISO 2 - Consistencia logica - estacao deve permanecer proxima da ferrovia [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_2_consistencia_logica.yml] [FAILED]
+[16:21:02]         value: 1
+```
+
+Confirmacao objetiva da feicao inconsistente
+
+```text
+[('Estação Atalaia', 0.01029)]
+```
+
+Conclusao curta
+O Soda detectou 1 estacao deslocada alem da tolerancia.
+Isso prova a capacidade de modelar regra logica espacial com extensao do banco.
+
+ISO 3 - Precisao posicional
+
+Cobertura na biblioteca: PARCIAL
+Regra sem Python direto: SIM
+Extensao espacial: SIM, DuckDB spatial
+Leitura honesta: o Soda consegue medir erro posicional quando existe uma referencia tabular ou outra geometria de referencia, mas nao faz alinhamento automatico com imagem de satelite ou ortofoto por conta propria.
+
+Funcao simples usada
+
+```yaml
+checks for iso3_station_position_check:
+  - failed rows:
+      name: ISO 3 - Precisao posicional - geometria deve coincidir com latitude e longitude
+      fail: when > 0
+      samples limit: 5
+      fail query: |
+        SELECT
+          station_name,
+          delta_lon_deg,
+          delta_lat_deg
+        FROM iso3_station_position_check
+        WHERE delta_lon_deg > 0.0001
+           OR delta_lat_deg > 0.0001
+```
+
+Saida real do terminal do Soda
+
+```text
+[16:21:04] Query 1.ferrovias_duckdb.iso3_station_position_check.failed_rows[failed rows]:
+SELECT
+  station_name,
+  delta_lon_deg,
+  delta_lat_deg
+FROM iso3_station_position_check
+WHERE delta_lon_deg > 0.0001
+   OR delta_lat_deg > 0.0001
+[16:21:04] 1/1 check FAILED:
+[16:21:04]     iso3_station_position_check in ferrovias_duckdb
+[16:21:04]       ISO 3 - Precisao posicional - geometria deve coincidir com latitude e longitude [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_3_precisao_posicional.yml] [FAILED]
+[16:21:04]         value: 1
+```
+
+Confirmacao objetiva da feicao deslocada
+
+```text
+[('Estação Atalaia', 0.01, 0.009998)]
+```
+
+Conclusao curta
+O Soda mediu um erro posicional acima da tolerancia em 1 feicao.
+Isso prova capacidade de checar precisao posicional quando existe referencia numerica dentro do banco.
+
+ISO 4 - Qualidade tematica
+
+Cobertura na biblioteca: SIM
+Regra sem Python direto: SIM
+Extensao espacial: NAO
+Leitura honesta: esta e a dimensao mais natural para o Soda, porque ele trabalha muito bem com regras semanticas e combinacoes invalidas de atributos.
+
+Funcao simples usada
+
+```yaml
+checks for stations_iso4_candidate:
+  - failed rows:
+      name: ISO 4 - Qualidade tematica - estacao destruida ou abandonada nao pode estar operando
+      fail: when > 0
+      samples limit: 5
+      fail query: |
+        SELECT
+          nome,
+          situacaofi,
+          operaciona
+        FROM stations_iso4_candidate
+        WHERE (situacaofi LIKE 'Destr%' OR situacaofi = 'Abandonada')
+          AND operaciona = 'Sim'
+```
+
+Saida real do terminal do Soda
+
+```text
+[16:21:05] Query 1.ferrovias_duckdb.stations_iso4_candidate.failed_rows[failed rows]:
+SELECT
+  nome,
+  situacaofi,
+  operaciona
+FROM stations_iso4_candidate
+WHERE (situacaofi LIKE 'Destr%' OR situacaofi = 'Abandonada')
+  AND operaciona = 'Sim'
+[16:21:05] 1/1 check FAILED:
+[16:21:05]     stations_iso4_candidate in ferrovias_duckdb
+[16:21:05]       ISO 4 - Qualidade tematica - estacao destruida ou abandonada nao pode estar operando [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_4_qualidade_tematica.yml] [FAILED]
+[16:21:05]         value: 1
+```
+
+Confirmacao objetiva da classificacao incoerente
+
+```text
+[('Estação Antonico', 'Destruída', 'Sim')]
+```
+
+Conclusao curta
+O Soda detectou 1 conflito semantico claro entre situacao fisica e status operacional.
+Isso prova cobertura boa de qualidade tematica por regra de negocio.
+
+ISO 5 - Qualidade temporal
+
+Cobertura na biblioteca: PARCIAL
+Regra sem Python direto: SIM
+Extensao espacial: NAO
+Leitura honesta: o Soda tem suporte nativo forte para freshness, mas depende de existir coluna temporal ou metadado temporal confiavel. A base original nao traz esse campo, por isso a prova foi feita com metadado derivado do ano 2022 da base.
+
+Funcao simples usada
+
+```yaml
+checks for dataset_snapshot_metadata:
+  - freshness(snapshot_ts):
+      name: ISO 5 - Qualidade temporal - snapshot da base deve ser recente
+      fail: when > 365d
+```
+
+Saida real do terminal do Soda
+
+```text
+[16:21:07] Query 1.ferrovias_duckdb.dataset_snapshot_metadata.aggregation[0]:
+SELECT
+  MAX(snapshot_ts)
+FROM dataset_snapshot_metadata
+[16:21:07] 1/1 check FAILED:
+[16:21:07]     dataset_snapshot_metadata in ferrovias_duckdb
+[16:21:07]       ISO 5 - Qualidade temporal - snapshot da base deve ser recente [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_5_qualidade_temporal.yml] [FAILED]
+[16:21:07]         max_column_timestamp: 2022-12-31 00:00:00
+[16:21:07]         now_timestamp: 2026-03-20T19:21:07.589430+00:00
+[16:21:07]         freshness: 1175 days, 19:21:07.589430
+```
+
+Confirmacao objetiva do metadado temporal usado
+
+```text
+[('ferrovias-e-estacoes-ibge-2022', datetime.datetime(2022, 12, 31, 0, 0), 2022)]
+```
+
+Conclusao curta
+O Soda provou que consegue medir desatualizacao temporal.
+Mas ele so faz isso se houver campo temporal ou metadado temporal disponivel.
+
+Sintese final
+
+- ISO 1 - Completude: PARCIAL
+- ISO 2 - Consistencia logica: SIM
+- ISO 3 - Precisao posicional: PARCIAL
+- ISO 4 - Qualidade tematica: SIM
+- ISO 5 - Qualidade temporal: PARCIAL
+
+Leitura final
+
+O projeto prova que o Soda Core cobre muito bem verificacoes tabulares e regras declarativas.
+Quando a dimensao ISO depende de geometrias, ele passa a depender de extensao espacial do banco.
+Quando a dimensao ISO depende de imagem, ground truth externo ou evento temporal do mundo real, a cobertura existe apenas se essa referencia for previamente levada para o banco.

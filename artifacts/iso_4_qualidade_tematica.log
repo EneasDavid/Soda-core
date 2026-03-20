@@ -1,0 +1,41 @@
+[17:24:20] Soda Core 3.5.6
+[17:24:20] Reading configuration file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/ds_config.yml"
+[17:24:20] Reading SodaCL file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_4_qualidade_tematica.yml"
+[17:24:20] Scan execution starts
+[17:24:20] Query 1.ferrovias_duckdb.stations_iso4_candidate.failed_rows[failed rows]:
+-- Seleciona apenas as colunas necessarias para explicar o conflito no terminal.
+SELECT
+  -- Mostra o nome da estacao inconsistente.
+  nome,
+  -- Mostra a situacao fisica declarada.
+  situacaofi,
+  -- Mostra o status operacional declarado.
+  operaciona
+-- Consulta a tabela candidata preparada para a ISO 4.
+FROM stations_iso4_candidate
+-- Considera invalida qualquer estacao destruida ou abandonada marcada como operacional.
+WHERE (situacaofi LIKE 'Destr%' OR situacaofi = 'Abandonada')
+  AND operaciona = 'Sim'
+[17:24:20] Query 1.ferrovias_duckdb.stations_iso4_candidate.failed_rows[failed rows]:
+-- Seleciona apenas as colunas necessarias para explicar o conflito no terminal.
+SELECT
+  -- Mostra o nome da estacao inconsistente.
+  nome,
+  -- Mostra a situacao fisica declarada.
+  situacaofi,
+  -- Mostra o status operacional declarado.
+  operaciona
+-- Consulta a tabela candidata preparada para a ISO 4.
+FROM stations_iso4_candidate
+-- Considera invalida qualquer estacao destruida ou abandonada marcada como operacional.
+WHERE (situacaofi LIKE 'Destr%' OR situacaofi = 'Abandonada')
+  AND operaciona = 'Sim'
+[17:24:20] Using DefaultSampler
+[17:24:20] Scan summary:
+[17:24:20] 1/1 query OK
+[17:24:20]   1.ferrovias_duckdb.stations_iso4_candidate.failed_rows[failed rows] [OK] 0:00:00.014813
+[17:24:20] 1/1 check FAILED: 
+[17:24:20]     stations_iso4_candidate in ferrovias_duckdb
+[17:24:20]       ISO 4 - Qualidade tematica - estacao destruida ou abandonada nao pode estar operando [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_4_qualidade_tematica.yml] [FAILED]
+[17:24:20]         value: 1
+[17:24:20] Oops! 1 failures. 0 warnings. 0 errors. 0 pass.

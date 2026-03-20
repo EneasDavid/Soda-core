@@ -1,0 +1,35 @@
+[17:24:15] Soda Core 3.5.6
+[17:24:15] Reading configuration file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/ds_config.yml"
+[17:24:15] Reading SodaCL file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_2_consistencia_logica.yml"
+[17:24:15] Scan execution starts
+[17:24:15] Query 1.ferrovias_duckdb.iso2_station_rail_distance_check.failed_rows[failed rows]:
+-- Seleciona apenas as colunas que explicam o problema no terminal.
+SELECT
+  -- Mostra o nome da estacao inconsistente.
+  station_name,
+  -- Mostra a distancia minima encontrada ate a ferrovia mais proxima.
+  min_distance_deg
+-- Consulta a tabela materializada durante a preparacao da base.
+FROM iso2_station_rail_distance_check
+-- Considera inconsistente qualquer estacao deslocada para mais de 0.001 grau da ferrovia.
+WHERE min_distance_deg > 0.001
+[17:24:15] Query 1.ferrovias_duckdb.iso2_station_rail_distance_check.failed_rows[failed rows]:
+-- Seleciona apenas as colunas que explicam o problema no terminal.
+SELECT
+  -- Mostra o nome da estacao inconsistente.
+  station_name,
+  -- Mostra a distancia minima encontrada ate a ferrovia mais proxima.
+  min_distance_deg
+-- Consulta a tabela materializada durante a preparacao da base.
+FROM iso2_station_rail_distance_check
+-- Considera inconsistente qualquer estacao deslocada para mais de 0.001 grau da ferrovia.
+WHERE min_distance_deg > 0.001
+[17:24:15] Using DefaultSampler
+[17:24:15] Scan summary:
+[17:24:15] 1/1 query OK
+[17:24:15]   1.ferrovias_duckdb.iso2_station_rail_distance_check.failed_rows[failed rows] [OK] 0:00:00.015594
+[17:24:15] 1/1 check FAILED: 
+[17:24:15]     iso2_station_rail_distance_check in ferrovias_duckdb
+[17:24:15]       ISO 2 - Consistencia logica - estacao deve permanecer proxima da ferrovia [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_2_consistencia_logica.yml] [FAILED]
+[17:24:15]         value: 1
+[17:24:15] Oops! 1 failures. 0 warnings. 0 errors. 0 pass.

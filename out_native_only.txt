@@ -1,0 +1,92 @@
+Soda Core nativo sem SQL customizado
+Revisao estrita em 2026-03-20
+
+Ponto central
+
+Se a exigencia for:
+
+1. usar apenas funcoes nativas de biblioteca do Soda Core;
+2. nao escrever SQL customizado;
+3. checar as dimensoes ISO no sentido geoespacial mostrado nas figuras;
+
+entao a conclusao correta e:
+
+- ISO 1 Completude geoespacial: NAO
+- ISO 2 Consistencia logica topologica: NAO
+- ISO 3 Precisao posicional geoespacial: NAO
+- ISO 4 Qualidade tematica geoespacial: NAO
+- ISO 5 Qualidade temporal no sentido de validade frente ao mundo real: PARCIAL
+
+Motivo tecnico
+
+O proprio Soda Core v3 se descreve como ferramenta que usa SodaCL para transformar a entrada do usuario em consultas SQL.
+No codigo local instalado nao ha funcoes nativas geoespaciais do tipo geometry overlap, topology gap, distance to reference, valid geometry ou geohash.
+Os checks nativos do Soda sao genericos de qualidade de dados, como reference, failed rows, missing, invalid, duplicate e freshness.
+
+Comparacao da copia local com a fonte oficial do IBGE
+
+Fonte oficial identificada:
+https://geoftp.ibge.gov.br/cartas_e_mapas/bases_cartograficas_continuas/bc100/alagoas/versao2022/shapefile/bc100_al_2022-10-27_shp.zip
+
+Resultado da comparacao basica:
+
+```text
+official rail 18
+official station 69
+local rail 18
+local station 69
+station_diff 0
+rail_diff 0
+```
+
+Leitura correta dessa comparacao:
+
+- a sua copia local bate com a fonte oficial do IBGE em contagem das feicoes ferroviarias e em atributos centrais comparados;
+- a camada ferroviaria local e aderente ao arquivo oficial `fer_trecho_ferroviario_l`;
+- a camada local de estacoes parece ser uma copia enriquecida da camada oficial `edf_edif_metro_ferroviaria_p`, porque a sua copia local possui colunas extras como `CD_MUN`, `municipio`, `Latitude` e `Longitude`, ausentes na camada oficial extraida do zip.
+
+O que isso prova e o que nao prova
+
+- Prova integridade basica da copia local em relacao ao IBGE.
+- Nao prova completude contra ortofoto.
+- Nao prova topologia geoespacial.
+- Nao prova precisao posicional contra ground truth.
+- Nao prova classificacao semantica contra referencia externa.
+- Nao prova validade temporal contra eventos reais de abertura ou fechamento.
+
+Conclusao estrita por dimensao
+
+ISO 1 - Completude
+As figuras mostram omissao de feicoes esperadas frente a uma referencia externa, como imagem.
+O Soda Core nativo nao possui funcao de biblioteca para comparar vetor com imagem ou detectar omissao geoespacial automaticamente.
+Veredito: NAO
+
+ISO 2 - Consistencia logica
+As figuras mostram consistencia topologica, como sliver polygon, gap, overlap e conectividade.
+O Soda Core nativo nao possui funcoes topologicas geoespaciais.
+Veredito: NAO
+
+ISO 3 - Precisao posicional
+As figuras mostram desalinhamento de geometria frente a referencia externa.
+O Soda Core nativo nao possui funcao espacial nativa para calcular erro posicional geoespacial contra referencia.
+Veredito: NAO
+
+ISO 4 - Qualidade tematica
+As figuras mostram erro semantico de classificacao da feicao.
+O Soda Core consegue regras tabulares simples, mas nao oferece funcao nativa geoespacial de classificacao tematica para esse caso.
+Veredito estrito para o caso mostrado: NAO
+
+ISO 5 - Qualidade temporal
+O Soda Core possui check nativo de freshness para coluna temporal.
+Isso cobre recencia do dado, mas nao cobre sozinho validade temporal frente a eventos do mundo real, como ferrovia aberta ou rodovia fechada, sem uma segunda fonte.
+Veredito: PARCIAL
+
+Decisao final
+
+Nao se deve desqualificar a ISO 19157-1:2023.
+Quem deve ser qualificado ou desqualificado frente ao criterio e a ferramenta.
+
+Decisao correta sobre o Soda Core, sob o criterio estrito "biblioteca nativa e sem SQL customizado":
+
+- Soda Core nao e suficiente como validador geoespacial ISO 19157 para as 5 dimensoes mostradas nas figuras.
+- Ele so oferece cobertura parcial nativa para temporal freshness e para algumas regras tabulares simples.

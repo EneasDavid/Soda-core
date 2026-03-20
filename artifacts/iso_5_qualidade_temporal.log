@@ -1,0 +1,21 @@
+[17:24:22] Soda Core 3.5.6
+[17:24:22] Reading configuration file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/ds_config.yml"
+[17:24:22] Reading SodaCL file "/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_5_qualidade_temporal.yml"
+[17:24:22] Scan execution starts
+[17:24:22] Query 1.ferrovias_duckdb.dataset_snapshot_metadata.aggregation[0]:
+SELECT 
+  MAX(snapshot_ts) 
+FROM dataset_snapshot_metadata
+[17:24:22] Scan summary:
+[17:24:22] 1/1 query OK
+[17:24:22]   1.ferrovias_duckdb.dataset_snapshot_metadata.aggregation[0] [OK] 0:00:00.001244
+[17:24:22] 1/1 check FAILED: 
+[17:24:22]     dataset_snapshot_metadata in ferrovias_duckdb
+[17:24:22]       ISO 5 - Qualidade temporal - snapshot da base deve ser recente [/Users/davideneas/DataQuality/Soda Core/soda_iso19157_demo/checks/iso_5_qualidade_temporal.yml] [FAILED]
+[17:24:22]         max_column_timestamp: 2022-12-31 00:00:00
+[17:24:22]         max_column_timestamp_utc: 2022-12-31 00:00:00+00:00
+[17:24:22]         now_variable_name: NOW
+[17:24:22]         now_timestamp: 2026-03-20T20:24:22.247906+00:00
+[17:24:22]         now_timestamp_utc: 2026-03-20 20:24:22.247906+00:00
+[17:24:22]         freshness: 1175 days, 20:24:22.247906
+[17:24:22] Oops! 1 failures. 0 warnings. 0 errors. 0 pass.

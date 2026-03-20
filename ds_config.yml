@@ -1,0 +1,6 @@
+# Declara um data source chamado ferrovias_duckdb para o Soda Core.
+data_source ferrovias_duckdb:
+  # Informa ao Soda que o banco usado na demo e um DuckDB local.
+  type: duckdb
+  # Aponta para o arquivo DuckDB que sera criado na pasta data do projeto.
+  path: data/ferrovias_iso19157.duckdb

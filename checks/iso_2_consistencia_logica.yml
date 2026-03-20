@@ -1,0 +1,23 @@
+# ISO 2 - Consistencia logica.
+# Aplica os checks abaixo na tabela materializada com a menor distancia entre estacao e ferrovia.
+checks for iso2_station_rail_distance_check:
+  # Usa um failed rows check do Soda para listar estacoes fora da tolerancia espacial esperada.
+  - failed rows:
+      # Da um nome autoexplicativo para aparecer no terminal do Soda.
+      name: ISO 2 - Consistencia logica - estacao deve permanecer proxima da ferrovia
+      # Define que qualquer linha retornada pela consulta deve reprovar o check.
+      fail: when > 0
+      # Limita a quantidade de amostras retornadas no terminal.
+      samples limit: 5
+      # Define a consulta SQL que procura inconsistencias logicas na rede.
+      fail query: |
+        -- Seleciona apenas as colunas que explicam o problema no terminal.
+        SELECT
+          -- Mostra o nome da estacao inconsistente.
+          station_name,
+          -- Mostra a distancia minima encontrada ate a ferrovia mais proxima.
+          min_distance_deg
+        -- Consulta a tabela materializada durante a preparacao da base.
+        FROM iso2_station_rail_distance_check
+        -- Considera inconsistente qualquer estacao deslocada para mais de 0.001 grau da ferrovia.
+        WHERE min_distance_deg > 0.001

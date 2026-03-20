@@ -1,0 +1,26 @@
+# ISO 3 - Precisao posicional.
+# Aplica os checks abaixo na tabela materializada com os deltas entre geometria e coordenadas tabulares.
+checks for iso3_station_position_check:
+  # Usa um failed rows check do Soda para encontrar feicoes cujo ponto esta desalinhado do par longitude-latitude.
+  - failed rows:
+      # Da um nome autoexplicativo para aparecer no terminal do Soda.
+      name: ISO 3 - Precisao posicional - geometria deve coincidir com latitude e longitude
+      # Define que qualquer linha retornada pela consulta deve reprovar o check.
+      fail: when > 0
+      # Limita a quantidade de amostras retornadas no terminal.
+      samples limit: 5
+      # Define a consulta SQL que procura deslocamentos acima da tolerancia.
+      fail query: |
+        -- Seleciona apenas as colunas necessarias para explicar o erro no terminal.
+        SELECT
+          -- Mostra o nome da estacao com problema.
+          station_name,
+          -- Mostra o erro absoluto em longitude.
+          delta_lon_deg,
+          -- Mostra o erro absoluto em latitude.
+          delta_lat_deg
+        -- Consulta a tabela materializada durante a preparacao da base.
+        FROM iso3_station_position_check
+        -- Marca como erro qualquer deslocamento acima de 0.0001 grau em qualquer eixo.
+        WHERE delta_lon_deg > 0.0001
+           OR delta_lat_deg > 0.0001
